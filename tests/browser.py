@@ -1,0 +1,157 @@
+"""Offline Chromium behavioral, layout, accessibility and PNG tests."""
+import argparse
+import io
+import os
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+parser=argparse.ArgumentParser()
+parser.add_argument("--html",type=Path,default=root/"dist"/"Tonequilt.html")
+parser.add_argument("--artifacts",action="store_true")
+args=parser.parse_args()
+checks=0
+def check(flag, detail=""):
+    global checks
+    assert flag, detail
+    checks+=1
+def fixture(w=4,h=2):
+    img=Image.new("RGBA",(w,h))
+    colors=[(0,0,0,255),(255,255,255,255),(237,9,7,0),(128,128,128,255)]
+    img.putdata([colors[i%4] for i in range(w*h)])
+    b=io.BytesIO();img.save(b,format="PNG");return b.getvalue()
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM"),args=["--no-sandbox","--disable-dev-shm-usage"])
+    context=browser.new_context(offline=True,accept_downloads=True,viewport={"width":1440,"height":1080},reduced_motion="reduce")
+    requests=[]; faults=[]
+    context.on("request",lambda req: requests.append(req.url) if req.url.startswith(("http:", "https:")) else None)
+    page=context.new_page()
+    page.on("pageerror",lambda err:faults.append(str(err)))
+    page.goto(args.html.resolve().as_uri())
+    page.locator("#studio[aria-busy=false]").wait_for()
+    btn=lambda name:page.get_by_role("button",name=name,exact=True)
+    loc=lambda id:page.locator("#"+id)
+    check(page.title().startswith("Tonequilt"))
+    check(loc("map").evaluate("c=>[c.width,c.height]")==[960,650])
+    check(loc("swatches").get_by_role("button").count()==5)
+    check(btn("Split").get_attribute("aria-pressed")=="true")
+    check("960 × 650" in loc("dimensions").inner_text())
+    check(loc("placeholder").is_hidden())
+    check(loc("export-map").is_enabled() and loc("export-sheet").is_enabled())
+    ss=loc("swatches").get_by_role("button")
+    base=loc("map").evaluate("c=>c.toDataURL()")
+    check(all(0<float(ss.nth(i).get_attribute("aria-label").split(", ")[1][:-1])<=100 for i in range(5)))
+    ss.nth(2).click()
+    check(ss.nth(2).get_attribute("aria-pressed")=="true")
+    check("Value 3 covers" in loc("coverage").inner_text())
+    check(loc("map").evaluate("c=>c.toDataURL()")!=base)
+    check("isolating group 3" in loc("map").get_attribute("aria-label"))
+    check(loc("tag-map").inner_text()=="VALUE 3")
+    with page.expect_download() as selected_dl: loc("export-map").click()
+    im=Image.open(selected_dl.value.path()).convert("RGB")
+    check(im.size==(960,650))
+    check(all(r==g==b for r,g,b in im.getdata()))
+    check(selected_dl.value.suggested_filename=="late-light-in-arroyo-value-map.png")
+    btn("Show all").click()
+    check(ss.nth(0).evaluate("e=>e===document.activeElement"))
+    check(loc("map").evaluate("c=>c.toDataURL()")==base)
+    btn("Original").click();check(loc("split-row").is_hidden())
+    check(loc("tag-map").is_hidden());check(loc("tag-original").is_visible())
+    ss.nth(2).press("Enter");check(btn("Value map").get_attribute("aria-pressed")=="true")
+    check(loc("original").is_hidden())
+    btn("Split").click();loc("split").press("End")
+    check(loc("picture").evaluate("e=>e.style.getPropertyValue('--split')")=="90%")
+    loc("split").press("Home");check(loc("split").input_value()=="10")
+    rect=loc("picture").bounding_box()
+    hrect=loc("divider").bounding_box()
+    page.mouse.move(hrect["x"]+hrect["width"]/2,rect["y"]+rect["height"]/2)
+    page.mouse.down()
+    page.mouse.move(rect["x"]+rect["width"]*.66,rect["y"]+rect["height"]/2,steps=6)
+    page.mouse.up()
+    check(loc("split").input_value()=="66")
+    check(loc("picture").evaluate("e=>e.style.getPropertyValue('--split')")=="66%")
+    loc("count").press("End");check(ss.count()==9)
+    loc("count").press("Home");check(ss.count()==3)
+    loc("method").select_option("equal");check("fixed lightness" in loc("mode-note").inner_text())
+    loc("contours").check();check(loc("map").evaluate("c=>c.toDataURL()")!=base)
+    btn("Reset").click()
+    check(ss.count()==5);check(loc("split").input_value()=="48");check(loc("method").input_value()=="adaptive")
+    check(loc("map").evaluate("c=>c.toDataURL()")==base)
+    check(not loc("contours").is_checked())
+    ss.nth(2).click()
+    with page.expect_download() as sheet_dl:loc("export-sheet").click()
+    ref=Image.open(sheet_dl.value.path())
+    check(ref.width==2160 and ref.height==1173,(ref.width,ref.height))
+    check(sheet_dl.value.suggested_filename=="late-light-in-arroyo-reference.png")
+    check(ref.getpixel((10,10))[:3]==(247,242,229))
+    if args.artifacts:
+        ref.thumbnail((1080,1080));ref.save(root/"docs"/"reference.webp",quality=84)
+    up=loc("upload")
+    up.set_input_files({"name":"transparent proof.png","mimeType":"image/png","buffer":fixture()})
+    page.get_by_text("transparent proof.png",exact=True).wait_for()
+    check(loc("map").evaluate("c=>[c.width,c.height]")==[4,2])
+    check(ss.count()==3)
+    check("Only 3 distinct" in loc("coverage").inner_text())
+    with page.expect_download() as dl:loc("export-map").click()
+    output=Image.open(dl.value.path()).convert("RGBA")
+    check([output.getpixel((x,0)) for x in range(4)]==[(0,0,0,255),(255,255,255,255),(255,255,255,255),(129,129,129,255)])
+    check(dl.value.suggested_filename=="transparent-proof-value-map.png")
+    up.set_input_files({"name":"broken.png","mimeType":"image/png","buffer":b"not a png"})
+    page.locator("#status[data-error=true]").wait_for()
+    check("could not be opened" in loc("status").inner_text());check(loc("export-map").is_enabled())
+    up.set_input_files({"name":"too-big.png","mimeType":"image/png","buffer":fixture(5000,2)})
+    page.get_by_text("too-big.png",exact=True).wait_for()
+    check(loc("map").evaluate("c=>c.width")==4096)
+    check("scaled from 5000" in loc("dimensions").inner_text())
+    btn("Load example").click();page.get_by_text("Late light in Arroyo",exact=True).wait_for()
+    check(loc("map").evaluate("c=>c.width")==960)
+    cuts=[280,289,320,360,375,390,412,440,540,640,679,680,700,720,768,800,882,1024,1280,1440,1800]
+    for width in cuts:
+        page.set_viewport_size({"width":width,"height":1000})
+        check(page.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"),width)
+        for id in ["picture","swatches","open","export-map","export-sheet"]:
+            bounds=loc(id).bounding_box()
+            check(bounds and bounds["x"]>=0 and bounds["x"]+bounds["width"]<=width+1 and bounds["width"]>0,(width,id,bounds))
+    axe=os.getenv("AXE_JS")
+    if axe:
+        axe_text=Path(axe).read_text()
+        for width, count, choice in [(1440,5,None),(320,9,1),(900,3,None),(390,5,2),(680,9,7),(1300,7,4)]:
+            page.set_viewport_size({"width":width,"height":1000})
+            loc("count").evaluate("(e,n)=>{e.value=n;e.dispatchEvent(new Event('change',{bubbles:true}))}",count)
+            if choice is not None: ss.nth(choice).click()
+            page.evaluate(axe_text)
+            report=page.evaluate("async()=>await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})")
+            returnable=[(v["id"],[n["target"] for n in v["nodes"]]) for v in report["violations"]]
+            check(not returnable,(width,returnable))
+    btn("Reset").click()
+    if args.artifacts:
+        page.set_viewport_size({"width":1440,"height":1030})
+        btn("Load example").click()
+        page.get_by_text("Example loaded. Try choosing a numbered value.",exact=True).wait_for()
+        Image.open(io.BytesIO(page.screenshot(full_page=True))).convert("RGB").save(root/"docs"/"demo.webp",quality=85)
+        if os.getenv("TONE_SOCIAL_FONTS"):
+            fontdir=Path(os.environ["TONE_SOCIAL_FONTS"])
+            stage=Image.open(io.BytesIO(loc("picture").screenshot())).convert("RGB")
+            stage.thumbnail((693,470),Image.Resampling.LANCZOS)
+            social=Image.new("RGB",(1280,640),"#f3f0e9")
+            draw=ImageDraw.Draw(social)
+            serif=lambda size: ImageFont.truetype(str(fontdir/"DejaVuSerif.ttf"),size)
+            sans=lambda size: ImageFont.truetype(str(fontdir/"DejaVuSans.ttf"),size)
+            gray=["#44443e","#666660","#7d7c75","#98968d","#b6b4aa"]
+            for i,c in enumerate(gray):
+                draw.rounded_rectangle((55+i*57,405,93+i*57,446),radius=4,fill=c)
+            draw.line((53,81,1227,81),fill="#d5cec0",width=2)
+            draw.text((57,35),"TONEQUILT  /  VALUE STUDIO",font=sans(20),fill="#884331")
+            draw.text((49,157),"See the light.",font=serif(56),fill="#272822")
+            draw.text((49,222),"Paint the values.",font=serif(56),fill="#884331")
+            draw.text((54,316),"From image to grayscale study.",font=sans(23),fill="#515147")
+            draw.text((54,354),"Offline. Private. Printable.",font=sans(20),fill="#515147")
+            social.paste(stage,(1280-stage.width-51,118))
+            social.save(root/"docs"/"social-preview.png",optimize=True)
+        page.set_viewport_size({"width":390,"height":890});ss.nth(2).click()
+        Image.open(io.BytesIO(page.screenshot(full_page=True))).convert("RGB").save(root/"docs"/"mobile.webp",quality=82)
+    check(not requests,requests);check(not faults,faults)
+    browser.close()
+print(f"{checks} offline Chromium assertions, including {len(cuts)} viewport widths"+(", six clean axe scans" if axe else ""))
