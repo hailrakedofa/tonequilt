@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Offline image value study tool for artists. Isolate lightness groups and download printable grayscale references.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tonequilt · Image Value Studio</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to studio</a>
+<header class="top shell"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Tonequilt</span><span class="edition">VALUE STUDIO</span></div><span class="private"><i aria-hidden="true"></i> Offline · Images stay here</span></header>
+<main id="main" class="shell">
+<section class="intro" aria-labelledby="title"><div><p class="eyebrow"><span></span> THE PAINTER’S REFERENCE TOOL</p><h1 id="title">See the light.<br class="smallonly"> <em>Paint the values.</em></h1><p>Reduce any image to a few shades and see exactly where each shade belongs.</p></div><div class="entry"><input id="upload" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" class="sr" tabindex="-1" aria-label="Select image file"><button id="open" class="btn dark" type="button"><span aria-hidden="true">↑</span> Open image</button><button id="demo" class="btn light" type="button">Load example</button></div></section>
+<div id="studio" class="studio" aria-busy="true">
+<section class="panel art" aria-labelledby="workspace">
+<div class="panelbar"><h2 id="workspace">Image study</h2><div class="switch" role="group" aria-label="Image view"><button type="button" data-view="split" aria-pressed="true">Split</button><button type="button" data-view="map" aria-pressed="false">Value map</button><button type="button" data-view="original" aria-pressed="false">Original</button></div></div>
+<div id="board" class="board">
+<div id="picture" class="picture" hidden>
+<canvas id="map" role="img" aria-label="Grayscale value map"></canvas>
+<canvas id="original" role="img" aria-label="Original color image"></canvas>
+<div id="divider" class="divider" aria-hidden="true"><span>‹ ›</span></div>
+<span class="plate left" id="tag-original">COLOR</span><span class="plate right" id="tag-map">VALUE MAP</span>
+</div>
+<p id="placeholder" class="placeholder">Preparing the example…</p>
+</div>
+<div class="art-foot"><div class="source"><strong id="filename">Example</strong><span id="dimensions"></span></div><div id="split-row" class="splitrow"><label for="split">Color / map split</label><input id="split" type="range" min="10" max="90" value="48"></div></div>
+</section>
+<aside class="panel settings" aria-labelledby="controls">
+<div class="panelbar"><h2 id="controls">Value groups</h2><button id="reset" class="textbtn" type="button">Reset</button></div>
+<div class="settings-body">
+<div class="range-head"><label for="count">Group count</label><output id="count-show" for="count">5</output></div>
+<input id="count" type="range" min="3" max="9" value="5" step="1">
+<div class="ticks" aria-hidden="true"><span>3 · Simple</span><span>9 · Detailed</span></div>
+<div class="rule"></div>
+<div class="mode-head"><label for="method">How to split</label><select id="method"><option value="adaptive">Adaptive</option><option value="equal">Equal lightness</option></select></div>
+<p id="mode-note" class="hint">Adaptive groups follow the tones already in the image.</p>
+<div class="rule"></div>
+<div class="palette-head"><div><strong>Find a value</strong><p class="hint">Select a swatch to see where it appears.</p></div><button id="show-all" class="textbtn" type="button" disabled>Show all</button></div>
+<div id="swatches" class="swatches" role="group" aria-label="Tone swatches"></div>
+<div id="area" class="area" role="img" aria-label="Image coverage by value"></div>
+<p id="coverage" class="coverage" aria-live="polite">The bar shows the area of each shade.</p>
+<label class="check"><input type="checkbox" id="contours"> Outline value boundaries</label>
+</div>
+</aside>
+</div>
+<p id="status" class="status" role="status" aria-live="polite">Opening an offline example.</p>
+<section class="export" aria-labelledby="export-title"><div class="export-label"><div class="export-icon" aria-hidden="true">↓</div><div><h2 id="export-title">Take it to the easel</h2><p>Save the plain value map or a labeled reference with both images and the value key.</p></div></div><div class="export-buttons"><button class="btn light" id="export-map" type="button" disabled>Value map PNG</button><button class="btn accent" id="export-sheet" type="button" disabled>Reference PNG</button></div></section>
+<footer><span>Tonequilt · A small tool for looking closely.</span><details><summary>Method & limits</summary><p>Groups use perceptual CIE L* lightness. Adaptive splitting minimizes lightness variation within groups; equal splitting keeps consistent L* ranges. The orange isolate is a preview only. Transparent pixels are composited on white and images above 4096 px on an edge or 12 megapixels are scaled down; only the first frame is used. Reference sheets are PNGs suitable for printing, not physical-size calibrated print files.</p></details></footer>
+</main>
+<script>__ENGINE__</script>
+<script>window.TONE_DEMO="__DEMO__";</script>
+<script>__APP__</script>
+</body></html>
