@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Offline image value study tool for artists. Isolate lightness groups and download printable grayscale references.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tonequilt · Image Value Studio</title>
+<style>:root{color-scheme:light;--paper:#f3f0e9;--paper2:#fcfaf5;--ink:#272822;--muted:#625e53;--line:#d5cec0;--accent:#a83824;--hot:#9b3220;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}h1,h2,p{margin:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.52;cursor:default}a{color:inherit}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #b83e23;outline-offset:3px} [hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}.skip{position:absolute;z-index:50;left:1em;top:-100px;background:var(--paper2);padding:10px}.skip:focus{top:1em}.shell{max-width:1340px;margin:auto;padding-left:36px;padding-right:36px}
+.top{min-height:65px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:10px}.brand{display:flex;align-items:center;gap:10px;font:700 24px var(--serif);letter-spacing:-.035em}.mark{width:24px;height:24px;display:grid;grid-template-columns:1fr 1fr;transform:rotate(-8deg);gap:2px}.mark i{background:#282923}.mark i:nth-child(2){background:#aa3d27}.mark i:nth-child(3){background:#989889}.mark i:nth-child(4){background:#d4c7ac}.edition,.private{font:650 10px var(--sans);letter-spacing:.15em}.edition{letter-spacing:.16em;color:var(--muted);border-left:1px solid var(--line);padding-left:12px;margin-left:3px}.private{display:flex;align-items:center;gap:7px;letter-spacing:.04em;color:#4f5e43}.private i,.eyebrow span{width:7px;height:7px;background:#67814e;border-radius:50%;display:inline-block;flex:none}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:20px;padding:31px 0 24px}.eyebrow{color:#7d3626;font-size:10px;letter-spacing:.18em;font-weight:750;display:flex;gap:8px;align-items:center}.eyebrow span{background:var(--accent);width:6px;height:6px}.intro h1{font:400 clamp(40px,5.05vw,74px)/1.05 var(--serif);letter-spacing:-.058em;margin:8px 0 7px}.intro h1 em{font-weight:400;color:#884331}.intro p:last-child{font-size:15px;color:var(--muted)}.entry,.export-buttons{display:flex;gap:8px;flex-wrap:wrap}.entry{padding-bottom:3px}.btn{border:1px solid transparent;border-radius:6px;padding:9px 13px;min-height:42px;font-weight:650;white-space:nowrap}.btn span{font-size:17px;line-height:0;margin-right:3px}.dark{background:var(--ink);color:#fff}.dark:hover{background:#414239}.light{background:var(--paper2);border-color:var(--line)}.light:hover{background:#eee8db}.accent{background:var(--hot);color:#fff}.accent:hover{background:#823120}.smallonly{display:none}
+.studio{display:grid;grid-template-columns:minmax(0,2.28fr) minmax(280px,1fr);gap:14px;align-items:start}.panel{border:1px solid var(--line);border-radius:11px;background:var(--paper2);overflow:hidden;min-width:0}.panelbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:61px;padding:10px 15px;border-bottom:1px solid var(--line)}h2{font:700 21px/1.12 var(--serif);letter-spacing:-.025em}.switch{display:flex;flex-wrap:wrap;padding:3px;gap:2px;background:#eae4d8;border-radius:6px}.switch button,.textbtn{border:0;background:transparent;font-size:12px;font-weight:700;padding:6px 9px;border-radius:4px;min-height:33px}.switch button[aria-pressed=true]{background:var(--paper2);box-shadow:0 1px 2px #0002}.switch button:hover:not([aria-pressed=true]),.textbtn:hover:not(:disabled){background:#e6dfd0}.textbtn{color:#843220}.board{position:relative;background:#e5dfd2;padding:11px;min-height:290px;display:grid;place-items:center}.board.drag{box-shadow:inset 0 0 0 4px var(--accent)}.picture{position:relative;width:min(100%,calc(450px * var(--ratio,1.48)));aspect-ratio:var(--ratio,1.48);overflow:hidden;background:white}.picture canvas{width:100%;height:100%;display:block;position:absolute;inset:0}.picture canvas#original{clip-path:inset(0 calc(100% - var(--split,48%)) 0 0)}.picture[data-view=original] canvas#original{clip-path:none}.picture[data-view=map] #original,.picture:not([data-view=split]) .divider{display:none}.placeholder{color:var(--muted)}.divider{position:absolute;left:var(--split,48%);inset-block:0;width:32px;transform:translateX(-50%);cursor:ew-resize;touch-action:none;user-select:none}.divider:before{content:"";position:absolute;left:15px;inset-block:0;outline:1px solid #24251f;width:2px;background:white}.divider span{font-size:19px;width:32px;height:32px;display:grid;place-items:center;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--paper2);color:var(--ink);box-shadow:0 0 0 1px #2e261f6b}.plate{position:absolute;top:9px;background:#272822;color:#fff;padding:4px 7px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.11em;pointer-events:none}.plate.left{left:9px}.plate.right{right:9px}.art-foot{min-height:57px;padding:8px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line)}.source{min-width:0}.source strong,.source span{display:block;overflow-wrap:anywhere}.source span,.splitrow label{font-size:11px;color:var(--muted)}.splitrow{display:flex;gap:8px;align-items:center;flex-shrink:0}.splitrow input{width:103px}
+.settings-body{padding:15px}.range-head,.mode-head,.palette-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.range-head label,.mode-head label,.palette-head strong{font-weight:700;font-size:13px}.range-head output{border-radius:4px;background:#e9e2d5;padding:2px 7px;font-weight:700}input[type=range]{accent-color:var(--accent);cursor:pointer;margin:0;min-height:28px}.settings-body>input[type=range]{width:100%;margin-top:2px}.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.rule{border-top:1px solid var(--line);margin:13px 0}.mode-head select{font-size:12px;font-weight:650;background:#fff;border:1px solid #c9c0b0;padding:5px 6px;border-radius:5px;min-height:32px}.hint{color:var(--muted);font-size:11px;line-height:1.4;margin-top:4px}.palette-head{margin-bottom:8px}.swatches{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:4px}.swatch{padding:0 2px;display:grid;place-items:center;font-weight:800;border:1px solid #544e44;background:var(--swatch);color:var(--legend);min-height:44px;border-radius:4px;font-size:12px;position:relative}.swatch[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}.swatch:disabled{opacity:.38}.swatch:focus-visible{z-index:2}.area{height:10px;background:#e3ddd0;display:flex;overflow:hidden;border:1px solid #8a8171;border-radius:3px;margin:12px 0 5px}.area span{background:var(--swatch);flex:var(--share) 1 0%;min-width:0}.coverage{min-height:32px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}.check{display:flex;align-items:center;gap:7px;min-height:36px;margin-top:3px;font-size:12px}.check input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+.status{padding:5px 1px;font-size:11px;color:var(--muted);min-height:26px}.status[data-error=true]{color:#942f1c;font-weight:700}.export{display:flex;justify-content:space-between;align-items:center;gap:13px;border:1px solid var(--line);background:#e9e2d5;border-radius:10px;padding:12px 15px}.export-label{display:flex;align-items:center;gap:11px}.export-icon{color:var(--accent);font:400 25px/1 var(--serif);border:1px solid #c4b7a1;border-radius:50%;width:37px;height:37px;flex:none;display:grid;place-items:center}.export p{color:var(--muted);font-size:12px;margin-top:2px}.export-buttons{justify-content:end}.export-buttons .btn{font-size:12px}
+footer{display:flex;justify-content:space-between;align-items:flex-start;color:var(--muted);font-size:11px;gap:12px;padding:17px 0 22px}footer details{max-width:52ch;text-align:right}footer summary{cursor:pointer}footer p{margin-top:5px;text-align:left}
+@media(max-width:880px){.shell{padding-left:20px;padding-right:20px}.entry{flex-wrap:nowrap}.intro h1{line-height:1.01}.studio{grid-template-columns:minmax(0,1.6fr) minmax(258px,1fr)}.art-foot{flex-wrap:wrap}.picture{width:min(100%,calc(400px * var(--ratio,1.48)))}}
+@media(max-width:680px){.shell{padding-right:13px;padding-left:13px}.top{min-height:52px}.edition{display:none}.intro{padding:20px 0 14px;align-items:start;flex-direction:column;gap:10px}.intro h1{font-size:clamp(34px,8vw,50px);margin:6px 0}.intro p:last-child{font-size:13px}.studio{grid-template-columns:1fr;gap:10px}.board{min-height:0;padding:7px}.panelbar{min-height:52px;padding:8px 9px}.art-foot{padding:7px 9px}.picture{width:min(100%,calc(380px * var(--ratio,1.48)))}.settings-body{padding:11px}.export{align-items:start;flex-direction:column;padding:10px}.export-buttons{justify-content:start}.export p{max-width:44ch}.switch button{padding-inline:6px}footer{padding-top:12px}footer details{max-width:45%}}
+@media(max-width:350px){.brand{font-size:21px}.private{font-size:9px}.panelbar h2{font-size:17px}.switch button{font-size:11px}.intro p:last-child{font-size:12px}.export-buttons button{min-width:0;padding-inline:8px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to studio</a>
+<header class="top shell"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Tonequilt</span><span class="edition">VALUE STUDIO</span></div><span class="private"><i aria-hidden="true"></i> Offline · Images stay here</span></header>
+<main id="main" class="shell">
+<section class="intro" aria-labelledby="title"><div><p class="eyebrow"><span></span> THE PAINTER’S REFERENCE TOOL</p><h1 id="title">See the light.<br class="smallonly"> <em>Paint the values.</em></h1><p>Reduce any image to a few shades and see exactly where each shade belongs.</p></div><div class="entry"><input id="upload" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" class="sr" tabindex="-1" aria-label="Select image file"><button id="open" class="btn dark" type="button"><span aria-hidden="true">↑</span> Open image</button><button id="demo" class="btn light" type="button">Load example</button></div></section>
+<div id="studio" class="studio" aria-busy="true">
+<section class="panel art" aria-labelledby="workspace">
+<div class="panelbar"><h2 id="workspace">Image study</h2><div class="switch" role="group" aria-label="Image view"><button type="button" data-view="split" aria-pressed="true">Split</button><button type="button" data-view="map" aria-pressed="false">Value map</button><button type="button" data-view="original" aria-pressed="false">Original</button></div></div>
+<div id="board" class="board">
+<div id="picture" class="picture" hidden>
+<canvas id="map" role="img" aria-label="Grayscale value map"></canvas>
+<canvas id="original" role="img" aria-label="Original color image"></canvas>
+<div id="divider" class="divider" aria-hidden="true"><span>‹ ›</span></div>
+<span class="plate left" id="tag-original">COLOR</span><span class="plate right" id="tag-map">VALUE MAP</span>
+</div>
+<p id="placeholder" class="placeholder">Preparing the example…</p>
+</div>
+<div class="art-foot"><div class="source"><strong id="filename">Example</strong><span id="dimensions"></span></div><div id="split-row" class="splitrow"><label for="split">Color / map split</label><input id="split" type="range" min="10" max="90" value="48"></div></div>
+</section>
+<aside class="panel settings" aria-labelledby="controls">
+<div class="panelbar"><h2 id="controls">Value groups</h2><button id="reset" class="textbtn" type="button">Reset</button></div>
+<div class="settings-body">
+<div class="range-head"><label for="count">Group count</label><output id="count-show" for="count">5</output></div>
+<input id="count" type="range" min="3" max="9" value="5" step="1">
+<div class="ticks" aria-hidden="true"><span>3 · Simple</span><span>9 · Detailed</span></div>
+<div class="rule"></div>
+<div class="mode-head"><label for="method">How to split</label><select id="method"><option value="adaptive">Adaptive</option><option value="equal">Equal lightness</option></select></div>
+<p id="mode-note" class="hint">Adaptive groups follow the tones already in the image.</p>
+<div class="rule"></div>
+<div class="palette-head"><div><strong>Find a value</strong><p class="hint">Select a swatch to see where it appears.</p></div><button id="show-all" class="textbtn" type="button" disabled>Show all</button></div>
+<div id="swatches" class="swatches" role="group" aria-label="Tone swatches"></div>
+<div id="area" class="area" role="img" aria-label="Image coverage by value"></div>
+<p id="coverage" class="coverage" aria-live="polite">The bar shows the area of each shade.</p>
+<label class="check"><input type="checkbox" id="contours"> Outline value boundaries</label>
+</div>
+</aside>
+</div>
+<p id="status" class="status" role="status" aria-live="polite">Opening an offline example.</p>
+<section class="export" aria-labelledby="export-title"><div class="export-label"><div class="export-icon" aria-hidden="true">↓</div><div><h2 id="export-title">Take it to the easel</h2><p>Save the plain value map or a labeled reference with both images and the value key.</p></div></div><div class="export-buttons"><button class="btn light" id="export-map" type="button" disabled>Value map PNG</button><button class="btn accent" id="export-sheet" type="button" disabled>Reference PNG</button></div></section>
+<footer><span>Tonequilt · A small tool for looking closely.</span><details><summary>Method & limits</summary><p>Groups use perceptual CIE L* lightness. Adaptive splitting minimizes lightness variation within groups; equal splitting keeps consistent L* ranges. The orange isolate is a preview only. Transparent pixels are composited on white and images above 4096 px on an edge or 12 megapixels are scaled down; only the first frame is used. Reference sheets are PNGs suitable for printing, not physical-size calibrated print files.</p></details></footer>
+</main>
+<script>(function (root) {
+  "use strict";
+  const linear = Float64Array.from({length: 256}, (_, v) => {
+    const s = v / 255;
+    return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+  });
+  const tone = (y) => 116 * (y > 216/24389 ? Math.cbrt(y) : y * (841/108) + 4/29) - 16;
+  function lightness(r, g, b) {
+    return Math.max(0, Math.min(100, Math.round(tone(.2126*linear[r]+.7152*linear[g]+.0722*linear[b]))));
+  }
+  function gray(L) {
+    const f = (L + 16) / 116;
+    const y = L > 8 ? f ** 3 : L * (27/24389);
+    return Math.round(255*(y <= .0031308 ? 12.92*y : 1.055*y**(1/2.4)-.055));
+  }
+  function scan(rgba) {
+    const bins = new Uint32Array(101);
+    const values = new Uint8Array(rgba.length / 4);
+    for (let p = 0, i = 0; p < rgba.length; p += 4, i++) {
+      const a = rgba[p+3] / 255;
+      const c = (v) => Math.round(v*a + 255*(1-a));
+      const L = a === 1 ? lightness(rgba[p],rgba[p+1],rgba[p+2]) : lightness(c(rgba[p]),c(rgba[p+1]),c(rgba[p+2]));
+      values[i] = L;
+      bins[L]++;
+    }
+    return {bins,values};
+  }
+  function adaptive(bins, target) {
+    const occupied = Array.from(bins.keys()).filter(i => bins[i]);
+    const n = occupied.length, k = Math.min(target, n);
+    if (!k) return [];
+    const w=[0], s=[0], q=[0];
+    for (const v of occupied) {
+      w.push(w.at(-1)+bins[v]); s.push(s.at(-1)+bins[v]*v); q.push(q.at(-1)+bins[v]*v*v);
+    }
+    const dp = Array.from({length:k+1},()=>new Float64Array(n+1).fill(Infinity));
+    const back = Array.from({length:k+1},()=>new Int16Array(n+1));
+    dp[0][0] = 0;
+    // Dynamic programming finds the global minimum of weighted within-band squared error.
+    for(let i=1;i<=k;i++) for(let j=i;j<=n;j++) for(let h=i-1;h<j;h++) {
+      const weight=w[j]-w[h], sum=s[j]-s[h], error=q[j]-q[h]-sum*sum/weight;
+      const total=dp[i-1][h]+Math.max(0,error);
+      if(total < dp[i][j]-1e-8){dp[i][j]=total;back[i][j]=h;}
+    }
+    const boundaries=[];
+    for(let i=k,j=n; i>1;i--) {
+      j=back[i][j];
+      boundaries.unshift(Math.floor((occupied[j-1]+occupied[j])/2));
+    }
+    return [...boundaries,100];
+  }
+  function bands(bins, count, mode) {
+    if(!Number.isInteger(count)||count<3||count>9) throw new RangeError("Expected 3 to 9 values");
+    const ends=mode==="adaptive" ? adaptive(bins,count) : Array.from({length:count},(_,i)=>Math.ceil((i+1)*101/count)-1);
+    const total=bins.reduce((a,b)=>a+b,0); let lo=0;
+    return ends.map(hi=>{
+      let pixels=0, sum=0;
+      for(let v=lo;v<=hi;v++){pixels+=bins[v];sum+=v*bins[v];}
+      const mean=pixels?sum/pixels:(lo+hi)/2;
+      const out={lo,hi,pixels,share:total?pixels/total:0,gray:gray(mean),mean};
+      lo=hi+1;
+      return out;
+    });
+  }
+  function indexByValue(groups){
+    const out=new Uint8Array(101);
+    groups.forEach((b,i)=>out.fill(i,b.lo,b.hi+1));
+    return out;
+  }
+  function paint(values, groups, selected=-1, contours=false, width=0) {
+    const map=indexByValue(groups), out=new Uint8ClampedArray(values.length*4);
+    for(let i=0;i<values.length;i++){
+      const j=map[values[i]], p=i*4, g=groups[j].gray;
+      const border = contours && ((i%width && map[values[i-1]]!==j) || (i>=width && map[values[i-width]]!==j));
+      if(selected===j){out[p]=border?94:222;out[p+1]=border?38:79;out[p+2]=border?24:46;}
+      else {const v=border ? (g>110?44:209) : selected>=0 ? Math.round(g*.30+173) : g;out[p]=out[p+1]=out[p+2]=v;}
+      out[p+3]=255;
+    }
+    return out;
+  }
+  const api={lightness,gray,scan,adaptive,bands,indexByValue,paint};
+  if(typeof module==="object" && module.exports)module.exports=api;
+  else root.Tone=api;
+})(globalThis);
+</script>
+<script>window.TONE_DEMO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjUwIiB2aWV3Qm94PSIwIDAgOTYwIDY1MCI+CjxkZWZzPgogPGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgyPSIwIiB5Mj0iMSIgZ3JhZGllbnRVbml0cz0ib2JqZWN0Qm91bmRpbmdCb3giPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdhOTIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlMWMwODgiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJyb2FkIiB4MT0iMCIgeTE9IjEiIHgyPSIuNjYiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjOWQ1OTQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTliNDc5Ii8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0iaG91c2UiIHgyPSIxIiB5Mj0iLjciPjxzdG9wIHN0b3AtY29sb3I9IiNkYjg4NGUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhYjU1MzgiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJsaWdodCIgeDI9IjEiIHkyPSIuMyI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZiYmY3OSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2U5OWQ1ZCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImRvb3IiIHgyPSIxIiB5Mj0iLjMiPjxzdG9wIHN0b3AtY29sb3I9IiMxNDJkMmMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzYjM2NTEiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJtb3VudCIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNGY2ZDY4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTc4MzY5Ii8+PC9saW5lYXJHcmFkaWVudD4KIDxmaWx0ZXIgaWQ9ImdyYWluIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjQyIiBudW1PY3RhdmVzPSIzIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjwvZmlsdGVyPgogPHBhdHRlcm4gaWQ9InN0b25lcyIgd2lkdGg9IjQ5IiBoZWlnaHQ9IjIzIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMCAwaDQ5TTAgMjJoNDlNOCAwdjExbTI4IDB2MTFNMCAxMWg0OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGI0ODM2IiBzdHJva2Utb3BhY2l0eT0iLjI3Ii8+PC9wYXR0ZXJuPgo8L2RlZnM+CjxwYXRoIGZpbGw9InVybCgjc2t5KSIgZD0iTTAgMGg5NjB2NjUwSDB6Ii8+CjxjaXJjbGUgY3g9IjY4NiIgY3k9IjExNSIgcj0iNDgiIGZpbGw9IiNmZmUzYTIiLz4KPHBhdGggZmlsbD0iI2JjYzJhNCIgZD0iTTI0IDE0OHE3NS0yOSAxMzAtMTN0MTMwLTZxNDItMTAgMTA3IDAtMTAyIDgtMTI5IDIwLTE2IDExLTc5IDd0LTE1OSA2Wk03MTcgMTEwcTQ1LTIxIDgyLTE2dDEyNy0xOGwzNCA0djEwcS03NSA5LTExMSAyMi00MSAxNS0xMzIgN1oiIG9wYWNpdHk9Ii41NiIvPgo8cGF0aCBmaWxsPSIjNzU5NDgzIiBkPSJtMCAzMjYgNzgtMzggNDcgNSA5OS00OSA2OC0yOSA0MiA4IDYyLTI5IDMyIDggNzQtMjkgNTUgOSA2OS0yNSAzMSAxMCA3OS0yNSA2NiAyNyA0NCAyNCA2NyA1NCA0Ny05djQxMkgwWiIvPgo8cGF0aCBmaWxsPSJ1cmwoI21vdW50KSIgZD0ibTAgMzUzIDEwMi0zMyA2MiAxMSA3NS0xMCA2My00MiA2NSA1IDQ5LTQzIDI5IDQgNjEtNDMgMzQgMTIgNTUtMjQgMzIgMTggNTktMTYgNDAgMjkgNTcgMTEgNTAgMzUgMTI2IDQgNTEgMjB2MzU5SDBaIi8+CjxwYXRoIGZpbGw9IiM0MzQ5NDQiIGQ9Im0wIDM1NiAxNTMtNCA2MS0zNyA5OSAyMyA1MC03IDM5LTU1IDU2IDI5IDc0LTMxIDc1IDM5IDQ2LTYgNzcgNjIgNzQgNCAxNTYtNjZ2MzQzSDBaIi8+CjxwYXRoIGZpbGw9InVybCgjcm9hZCkiIGQ9Ik0wIDUwMyAzMDAgNDI5IDQ5NyAzNTBsMTMyIDIgMzMxIDM5djI1OUgwWiIvPgo8cGF0aCBmaWxsPSIjYzc4NTUxIiBkPSJtMzU3IDQ3NyAxNjItMTE4IDM5LTgtNTkgOTctMTI1IDIwMkg0MVoiIG9wYWNpdHk9Ii42OCIvPgo8cGF0aCBmaWxsPSIjNzY0YjQzIiBkPSJtMTY2IDUzNSAyMDEtNjMgMTIwLTI4LTgwIDU5LTE2MyAxNDdIMHYtNzNabTUxNyA3IDIxLTY1IDEwNC02NSAxNTItNDV2MjgzSDU4NmwxMDgtNTlaIiBvcGFjaXR5PSIuNjgiLz4KPHBhdGggZmlsbD0iIzRmNDM0OSIgZD0ibTc5NSA1NDQgMTY1LTk3djIwM0g2NDdaIiBvcGFjaXR5PSIuODgiLz4KPHBhdGggZmlsbD0iI2VjYWM2OSIgZD0ibTE3OCA2NDcgMTkzLTE1NyA3OC0zMy00NSAzNi0xMDggMTU3WiIgb3BhY2l0eT0iLjYyIi8+CjxwYXRoIGZpbGw9IiM4MzU2NDciIGQ9Ik00MjMgNTAwcTIxLTMgNDkgM2wtNTkgMTYtMTAtOHptLTM0IDYyIDU1LTEwIDE1IDctNTMgOVptLTQ0IDMzIDQ4LTEzIDkgMTMtNDMgMTVabTE3MSAyIDQ5LTggMTYgOC00NiAxMXptLTI2LTY1IDQ3LTUgMTYgNi01MSA2em05My0zNyAyNy00IDE3IDctMjMgNHptLTUyLTI2IDM1LTggMjQgNC0xNyA3LTIyIDF6bTE1MCA2NyAzNi0xMyAxNSA2LTE5IDEweiIgb3BhY2l0eT0iLjYyIi8+CjxwYXRoIGZpbGw9IiNjNDg2NjQiIGQ9Im01MDEgMzUzIDM0LTEzdi0yNWwxNC03di0xNmw0Ni0xMiA1OSAxM3Y1OWwtOTUgMTJaIi8+CjxwYXRoIGZpbGw9IiNmM2M0OGEiIGQ9Im01MTYgMzQzIDEwLTM1IDI4IDl2LTMxbDM4LTEyIDU5IDEwLTYgMTYtNTAgMXY0OGwtNjEgMTFaIi8+CjxwYXRoIGZpbGw9IiM0YzNhMzgiIGQ9Im01NzMgMzQ4IDEtMzMgNy01IDggMnYzNHptMjktNDZ2MTVsMTQgNHYtMTd6Ii8+CjxwYXRoIGZpbGw9IiM5NDVhNDgiIGQ9Im02MDkgMzUyIDYtNTMgNjctMTQgMzUgMjcgNSA2M1oiLz4KPHBhdGggZmlsbD0iI2RjOTM1YyIgZD0ibTY1MCAzNjYgMy04MCAzOC0xNCA0MSAyMXY4OFoiLz4KPHBhdGggZmlsbD0iIzU5MmYzNCIgZD0ibTY2OSAzNjMgMS0zNiAxMC0xMCAxMyA2djQyem0yNy02MyAxMyAzdjE5bC0xMy0yeiIvPgo8cGF0aCBmaWxsPSIjNzg0MzMyIiBkPSJtMCAxODAgOTMtMjkgMTg4IDMwIDMxIDE5IDExNCA1N3YxMzZMMCA1NjNaIi8+CjxwYXRoIGZpbGw9InVybCgjaG91c2UpIiBkPSJNMCAxMDIgMTM3IDEzMGwxMDgtMTZ2NDZsMzAgMTV2MjA2TDAgNTAwWiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2xpZ2h0KSIgZD0ibTEzMSAxMjkgMTE2LTI5djU2bDI3IDE1IDExNiAxMnYxOThsLTk5IDU1LTM3LTExLTEyNSA2M1oiLz4KPHBhdGggZmlsbD0iI2Y0YmU4MCIgZD0ibTAgODggMTM0IDI3IDExMy0yOXYyM2wtMTExIDI5TDAgMTEwem0yNDggNTkgMzAgMTggMTExIDN2MjBsLTExMi04LTI5LTEyWiIvPgo8cGF0aCBmaWxsPSIjOWE0YjM3IiBkPSJtMCAxMDcgMTM1IDI2IDExMi0yN3YxMmwtMTEwIDMwTDAgMTI1Wm0yNjIgNTcgMTcgMTMgMTEwIDJ2MTBsLTExMC0xLTE4LTE2WiIvPgo8cGF0aCBmaWxsPSIjYjk2MzQzIiBkPSJtMCAzNTEgMTI1IDIyIDEyOC00MCAzNyAxMCAxMDAtMzd2NzVsLTk5IDU1LTM3LTExLTEyNSA2M0wwIDUwMHoiLz4KPHBhdGggZmlsbD0idXJsKCNzdG9uZXMpIiBkPSJNMCAzOTQgMTI2IDQwMGwxMjgtNDggMzYgMyA5OS00NHY3MWwtOTcgNTQtNDAtMTEtMTI1IDY0TDAgNTAyeiIvPgo8cGF0aCBmaWxsPSIjN2Q0YTQyIiBkPSJtMCAyNjggMTMxIDE0IDEyNi01OCAzMyAxMyAxMDAgM3Y2MGwtMTAwLTEtMzQtNi0xMjYgNzZMMCAzMzhaIiBvcGFjaXR5PSIuMzIiLz4KPHBhdGggZmlsbD0iIzc5M2QzNSIgZD0iTTM1IDQ3OVYyNzdjMC00NiA2MC01MyA4MS0xMGwyIDIxMC0xMiA1WiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2Rvb3IpIiBkPSJNNDEgNDgwVjI4MGMyLTM2IDQ3LTQ1IDY2LTRsMiAyMDctNjUgMjRaIi8+CjxwYXRoIGZpbGw9IiMxODNiMzkiIGQ9Ik00NyA0ODdWMjg2cTE4LTM3IDUyLTR2MTk4WiIvPgo8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMzMTUxNGEiIHN0cm9rZS13aWR0aD0iMyIgZD0iTTU0IDI5N3YxODdtMTAtMTk2djE5MW0xMS0xOTN2MTg4bTEwLTE4NXYxODBtOS0xNzZ2MTczIi8+CjxwYXRoIHN0cm9rZT0iI2FlN2U1NCIgc3Ryb2tlLXdpZHRoPSIzIiBkPSJNOTEgMzk0aDciLz4KPHBhdGggZmlsbD0iIzhmNTAzOCIgZD0ibTE1OSAyMTggNTMtMjIgMiA5OC01NiAyN3ptMTY3IDE0IDM4LTJ2NDhsLTM5IDVaIi8+CjxwYXRoIGZpbGw9IiMzMzQ0NDkiIGQ9Im0xNjUgMjI2IDQxLTIwIDEgODItNDMgMjF6bTE2NyAxMCAyNS0xdjM3bC0yNiA0WiIvPgo8cGF0aCBmaWxsPSIjNjA3NTZhIiBkPSJtMTY3IDIyOSAxMC02djc1bC0xMiA2em0xNjYgMTAgOC0xdjM0bC05IDF6Ii8+CjxwYXRoIHN0cm9rZT0iIzhlNzM1NCIgc3Ryb2tlLXdpZHRoPSIzIiBkPSJtMTgyIDIxNiAxIDgzbS0yMC00MCA0NC0yMG0tNDMgNDQgNDQtMjBtMTM3LTI5djQ1bS0xNC0yNSAyNi0yIi8+CjxwYXRoIGZpbGw9IiNmZmM4ODMiIGQ9Im0xNTYgMzE5IDYzLTI5IDEgOC02NSAyOXptMTY3LTM0IDQzLTcgMSA2LTQ0IDlaIi8+CjxwYXRoIGZpbGw9IiNhNDVjNDAiIGQ9Im0yNjQgNDE3IDE4LTggOSAxOC0xNyA5em0xMDUtNDcgNTQtNDQgMyA2Ni01NSAyNloiLz4KPHBhdGggZmlsbD0iIzY4NDQ0NCIgZD0ibTc0MiAzMjUgMTAwLTQzIDExOC0xMTd2Mzk0bC01NiAyNS0xMzMtMTUzLTM4LTE2WiIvPgo8cGF0aCBmaWxsPSIjOGU1MjNjIiBkPSJNODIxIDI1NCA5NjAgMTE2djMzOWwtODkgOTYtNTctOThaIi8+CjxwYXRoIGZpbGw9IiNjNDcxNDQiIGQ9Im04NTYgMjM4IDEwNC0xMDZ2MjcxbC04NiA5NFoiLz4KPHBhdGggZmlsbD0iI2ViOWU1NSIgZD0ibTg1MSAyMjkgMTA5LTExOXYzM0w4NTggMjQ1WiIvPgo8cGF0aCBmaWxsPSIjNTQzNzMyIiBkPSJtODg3IDQ3OSAyLTEzOGM1LTU1IDUyLTYxIDcxLTUwdjEyNmwtNDggNjJaIi8+CjxwYXRoIGZpbGw9IiMyNjNiMzciIGQ9Ik04OTMgNDc1VjM1MHE4LTU1IDY3LTQ3djExOFoiLz4KPHBhdGggZmlsbD0iIzM2M2EzNSIgZD0ibTgzOCA0MTAtNy04OSAzMS0yNSA2IDg3WiIvPgo8cGF0aCBzdHJva2U9IiNhYzc0NGYiIHN0cm9rZS13aWR0aD0iNCIgZD0ibTg0NCAzMTYgNyA5M20tMTctNjggMzEtMTltLTI4IDQ1IDMxLTE5Ii8+CjxwYXRoIGZpbGw9IiM4Mzc5NGMiIGQ9Ik03NDMgNDY2cS0zNi02MS00My04N2w5IDYtMy0xNnEyNiAxMyA0NCA0MmwyMS0yMyA1IDE1IDctOS0xMCA3NloiLz4KPHBhdGggZmlsbD0iIzU0NTczYiIgZD0iTTczNiA0NjNxLTE0LTY0LTQzLTY4IDE2LTcgNDUgMTgtOS0zMy0yMC00MiAzMSAxNSAzOCA2MCAxMS00MCAzMS00NS0xMyAxNC0xMyA3NVoiLz4KPHBhdGggZmlsbD0iI2NhODU1MyIgZD0ibTcyNCA0NTQgNTctMy05IDQyLTM0IDExeiIvPgo8cGF0aCBmaWxsPSIjZDk5YjY1IiBkPSJtNzIyIDQ0OSA2MC00IDEgOS01OSA3eiIvPgo8cGF0aCBmaWxsPSIjNWM0NjNhIiBkPSJtNzM1IDUwMiAxMS01IDI2LTUgMjEgMy0zNSAxMloiLz4KPHBhdGggZmlsbD0iI2VkZTNiYiIgZD0ibTUwOSAzNjAgNC0xNCA0LTIgNCAyIDEgMTJ6bTI4IDggNS0yMCA3LTUgNSA1djIyeiIvPgo8cGF0aCBzdHJva2U9IiM0NzM3MzEiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIgZD0iTTI1MiAxNDJxMjI2IDE4NCA2MDMgNzhtLTU3Ni00MnEyNTQgMTYyIDU2NSA1Mm0tNDM0IDk5IDEwMC0xOW0wIDAgMTM5LTE5bTAgMCAxNzYgMjkiLz4KPHBhdGggZmlsbD0iIzNkM2EzNCIgZD0ibTQ1NyAzMDEtMy01NiA0LTEgMyA1NCAxMy03djNsLTEzIDgtMiAxMTItNSA0WiIvPgo8cGF0aCBkPSJNMCAwaDk2MHY2NTBIMHoiIGZpbHRlcj0idXJsKCNncmFpbikiIG9wYWNpdHk9Ii4xMyIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm11bHRpcGx5Ii8+Cjwvc3ZnPgo=";</script>
+<script>(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const board=$("board"), picture=$("picture"), studio=$("studio"), map=$("map"), original=$("original");
+  const ctx=map.getContext("2d"), originalCtx=original.getContext("2d",{willReadFrequently:true});
+  const count=$("count"), method=$("method"), contours=$("contours"), split=$("split"), upload=$("upload");
+  const swatches=$("swatches"), bar=$("area"), coverage=$("coverage"), showAll=$("show-all");
+  const mapBtn=$("export-map"), sheetBtn=$("export-sheet");
+  let image=null, groups=[], selected=-1, view="split", revision=0, pending=false, dragDepth=0, exporting=false;
+  const percent = (x) => x > 0 && x < .0005 ? "<0.1%" : (x*100).toFixed(1)+"%";
+  const say=(content,error=false)=>{$("status").textContent=content;$("status").dataset.error=String(error)};
+  function setView(next){
+    view=next;
+    picture.dataset.view=view;
+    document.querySelectorAll("[data-view]:is(button)").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view)));
+    $("split-row").hidden=view!=="split";
+    $("tag-original").hidden=view==="map";
+    $("tag-map").hidden=view==="original";
+    if(view!=="original"){
+      $("tag-map").textContent=selected>=0 ? "VALUE "+(selected+1) : "VALUE MAP";
+      map.setAttribute("aria-label",selected>=0 ? "Value map isolating group "+(selected+1)+" in orange" : "Grayscale value map");
+    }
+  }
+  function syncCoverage() {
+    Array.from(swatches.children).forEach((sw,i)=>sw.setAttribute("aria-pressed",String(i===selected)));
+    showAll.disabled=selected<0;
+    coverage.textContent=selected<0 ? (groups.length<Number(count.value) ? "Only "+groups.length+" distinct tone"+(groups.length===1?"":"s")+" in this image." : "The bar shows the area of each shade.") : "Value "+(selected+1)+" covers "+percent(groups[selected].share)+" of the image.";
+  }
+  function paint(){
+    if(!image)return;
+    const out=Tone.paint(image.values,groups,selected,contours.checked,image.w);
+    ctx.putImageData(new ImageData(out,image.w,image.h),0,0);
+    syncCoverage();setView(view);
+  }
+  function regroup(){
+    $("count-show").textContent=count.value;
+    $("mode-note").textContent=method.value==="adaptive" ? "Adaptive groups follow the tones already in the image." : "Equal groups use fixed lightness ranges from black to white.";
+    if(!image)return;
+    selected=-1;
+    groups=Tone.bands(image.bins,Number(count.value),method.value);
+    swatches.style.setProperty("--n",groups.length);
+    swatches.replaceChildren();bar.replaceChildren();
+    groups.forEach((g,i)=>{
+      const css="rgb("+g.gray+" "+g.gray+" "+g.gray+")";
+      const b=document.createElement("button");b.className="swatch";b.type="button";b.textContent=String(i+1);
+      b.style.setProperty("--swatch",css);b.style.setProperty("--legend",g.gray>=117?"#000":"#fff");
+      b.setAttribute("aria-label","Value "+(i+1)+", "+percent(g.share)+", lightness "+g.lo+" to "+g.hi);
+      b.disabled=!g.pixels;
+      b.addEventListener("click",()=>{selected=selected===i?-1:i;if(view==="original")view="map";paint();});
+      swatches.append(b);
+      const seg=document.createElement("span");seg.style.setProperty("--swatch",css);
+      seg.style.setProperty("--share",g.share.toFixed(8));bar.append(seg);
+    });
+    bar.setAttribute("aria-label","Coverage by value: "+groups.map((g,i)=>(i+1)+": "+percent(g.share)).join(", "));
+    paint();
+  }
+  function getDimensions(w,h){
+    const f=Math.min(1,4096/Math.max(w,h),Math.sqrt(12000000/(w*h)));
+    return [Math.max(1,Math.floor(w*f)),Math.max(1,Math.floor(h*f)),f<1];
+  }
+  function updateButtons(){mapBtn.disabled=sheetBtn.disabled=!image||pending||exporting;}
+  async function openImage(src, name, release=false, example=false){
+    const seq=++revision;
+    pending=true;studio.setAttribute("aria-busy","true");updateButtons();say("Opening "+name+"…");
+    try {
+      const img=new Image();
+      img.src=src;
+      await img.decode();
+      if(seq!==revision)return;
+      if(!img.naturalWidth||!img.naturalHeight) throw new Error();
+      const [w,h,scaled]=getDimensions(img.naturalWidth,img.naturalHeight);
+      original.width=map.width=w;original.height=map.height=h;
+      originalCtx.fillStyle="#fff";originalCtx.fillRect(0,0,w,h);
+      originalCtx.drawImage(img,0,0,w,h);
+      image={...Tone.scan(originalCtx.getImageData(0,0,w,h).data),w,h,name,example};
+      picture.style.setProperty("--ratio",String(w/h));picture.hidden=false;$("placeholder").hidden=true;
+      $("filename").textContent=name;
+      $("dimensions").textContent=w+" × "+h+" px"+(scaled?" (scaled from "+img.naturalWidth+" × "+img.naturalHeight+")":"");
+      view="split";regroup();
+      say(scaled?"Large image scaled to fit the working size.":example?"Example loaded. Try choosing a numbered value.":"Image loaded locally.");
+    } catch {
+      if(seq===revision)say("That file could not be opened. Try a valid PNG, JPEG or WebP.",true);
+    } finally {
+      if(release)URL.revokeObjectURL(src);
+      if(seq===revision){pending=false;studio.setAttribute("aria-busy","false");updateButtons();}
+    }
+  }
+  function file(value){
+    if(!value)return;
+    if(value.size>45*1024*1024){say("Select an image under 45 MB.",true);return;}
+    if(!/^(image\/(png|jpeg|webp|avif|gif|bmp|x-ms-bmp)|)$/.test(value.type)){say("Use a PNG, JPEG, WebP, AVIF, GIF or BMP image.",true);return;}
+    openImage(URL.createObjectURL(value),value.name,true);
+  }
+  function demo(){return openImage(window.TONE_DEMO,"Late light in Arroyo",false,true);}
+  function reset(){count.value="5";method.value="adaptive";contours.checked=false;split.value="48";picture.style.setProperty("--split","48%");view="split";regroup();say("Study settings reset.");}
+  function saveName(suffix){
+    const name=(image.example?"late-light-in-arroyo":image.name.replace(/\.[^.]+$/,"")).replace(/[^\p{L}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,90) || "tonequilt";
+    return name+"-"+suffix+".png";
+  }
+  function mapCanvas(){
+    if(selected<0)return map;
+    const plain=document.createElement("canvas");plain.width=image.w;plain.height=image.h;
+    plain.getContext("2d").putImageData(new ImageData(Tone.paint(image.values,groups,-1,contours.checked,image.w),image.w,image.h),0,0);
+    return plain;
+  }
+  function sheetCanvas(){
+    const sheet=document.createElement("canvas"), s=sheet.getContext("2d"), w=2160, margin=100, panel=950, gap=60;
+    const ratio=image.w/image.h;
+    const h=Math.max(240,Math.min(1150,Math.round(panel/ratio)));
+    sheet.width=w;sheet.height=530+h;
+    s.fillStyle="#f7f2e5";s.fillRect(0,0,sheet.width,sheet.height);
+    s.fillStyle="#a83824";s.font="bold 28px system-ui";s.fillText("TONEQUILT / VALUE STUDY",margin,78);
+    s.fillStyle="#272822";s.font="64px Georgia";s.fillText(image.name.length>70?image.name.slice(0,67)+"…":image.name,margin,160,w-2*margin);
+    s.font="bold 25px system-ui";s.fillText("01   ORIGINAL COLOR",margin,234);s.fillText("02   GRAYSCALE VALUE MAP",margin+panel+gap,234);
+    [original,mapCanvas()].forEach((c,i)=>{
+      const x=margin+i*(panel+gap),y=260;
+      s.fillStyle="#ded7c8";s.fillRect(x,y,panel,h);
+      const f=Math.min(panel/c.width,h/c.height),cw=c.width*f,ch=c.height*f;
+      s.drawImage(c,x+(panel-cw)/2,y+(h-ch)/2,cw,ch);
+    });
+    const ty=260+h+52;const cell=(w-2*margin)/groups.length;
+    groups.forEach((g,i)=>{
+      const x=margin+i*cell;
+      s.fillStyle="rgb("+g.gray+" "+g.gray+" "+g.gray+")";s.fillRect(x,ty,cell-9,60);
+      s.fillStyle=g.gray>=117?"#000":"#fff";s.font="bold 24px system-ui";s.fillText(String(i+1),x+15,ty+40);
+      s.fillStyle="#272822";s.font="22px system-ui";s.fillText(percent(g.share)+" · L* "+g.lo+"–"+g.hi,x,ty+92,cell-10);
+    });
+    s.strokeStyle="#c7bcaa";s.beginPath();s.moveTo(margin,ty+121);s.lineTo(w-margin,ty+121);s.stroke();
+    s.fillStyle="#625e53";s.font="23px system-ui";
+    s.fillText(groups.length+" values · "+(method.value==="adaptive"?"Adaptive grouping":"Equal lightness bands")+" · "+image.w+" × "+image.h+" px",margin,ty+158);
+    return sheet;
+  }
+  async function save(make,name){
+    exporting=true;updateButtons();
+    try{
+      const c=make(), blob=await new Promise((ok)=>c.toBlob(ok,"image/png"));
+      if(!blob)throw new Error();
+      const link=document.createElement("a"),u=URL.createObjectURL(blob);
+      link.href=u;link.download=name;document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),30000);say("PNG prepared for download.");
+    }catch{say("The PNG could not be generated. Try a smaller image.",true);}
+    finally{exporting=false;updateButtons();}
+  }
+  $("open").addEventListener("click",()=>upload.click());
+  upload.addEventListener("change",()=>{file(upload.files[0]);upload.value="";});
+  $("demo").addEventListener("click",demo);
+  $("reset").addEventListener("click",reset);
+  document.querySelectorAll("button[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+  count.addEventListener("input",()=>{$("count-show").textContent=count.value;});
+  count.addEventListener("change",regroup);method.addEventListener("change",regroup);
+  function positionSplit(){picture.style.setProperty("--split",split.value+"%");}
+  split.addEventListener("input",positionSplit);
+  const divider=$("divider");
+  function moveSplit(e){
+    const rect=picture.getBoundingClientRect();
+    split.value=String(Math.max(10,Math.min(90,Math.round((e.clientX-rect.left)*100/rect.width))));
+    positionSplit();
+  }
+  divider.addEventListener("pointerdown",e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    divider.setPointerCapture(e.pointerId);moveSplit(e);
+  });
+  divider.addEventListener("pointermove",e=>{if(divider.hasPointerCapture(e.pointerId))moveSplit(e);});
+  contours.addEventListener("change",()=>{if(view==="original")view="map";paint();});
+  showAll.addEventListener("click",()=>{selected=-1;paint();swatches.querySelector("button:enabled")?.focus();});
+  mapBtn.addEventListener("click",()=>image&&save(mapCanvas,saveName("value-map")));
+  sheetBtn.addEventListener("click",()=>image&&save(sheetCanvas,saveName("reference")));
+  board.addEventListener("dragenter",(e)=>{e.preventDefault();dragDepth++;board.classList.add("drag");});
+  board.addEventListener("dragover",(e)=>e.preventDefault());
+  board.addEventListener("dragleave",()=>{if(--dragDepth<=0){dragDepth=0;board.classList.remove("drag");}});
+  board.addEventListener("drop",(e)=>{e.preventDefault();dragDepth=0;board.classList.remove("drag");file(e.dataTransfer.files[0]);});
+  demo();
+})();
+</script>
+</body></html>
